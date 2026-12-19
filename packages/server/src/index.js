@@ -1,20 +1,15 @@
 /**
  * Card Platform Backend — Signaling + Google Auth
- *
- * Replaces packages/networking/signaling.js with:
- * - Socket.IO signaling for WebRTC peer connections
- * - Server-side Google OAuth ID token verification
- * - REST API health endpoint
- *
- * Room state kept as plain objects (JSON-serializable, easy to move into
- * Postgres later).
+ * Converts TypeScript to plain JavaScript for easy deployment
  */
 
 import express from "express";
 import { createServer as createHttpServer } from "http";
 import { Server as SocketIOServer } from "socket.io";
 import { OAuth2Client } from "google-auth-library";
-import "dotenv/config";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const app = express();
 const httpServer = createHttpServer(app);
@@ -33,40 +28,33 @@ const io = new SocketIOServer(httpServer, {
 app.use(express.json());
 
 // --- In-memory room store: roomId -> { players: {socketId: name}, maxPlayers } ---
-interface Room {
-  players: Record<string, string>; // socketId -> playerName
-  maxPlayers: number;
-  createdAt: number;
-}
-const rooms: Record<string, Room> = {};
+const rooms = {};
 
 const roomList = () =>
   Object.entries(rooms)
-    .filter(([, room]) => Object.keys(room.players).length > 0)
-    .map(([roomId, room]) => {
-      const entries = Object.entries(room.players);
-      return {
-        roomId,
-        players: entries.length,
-        maxPlayers: room.maxPlayers,
-        host: entries[0]?.[1] ?? "Host",
-      };
-    });
+    .filter(([, room]) => Object.keys(room.players || {}).length > 0)
+    .map(([roomId, room]) => ({
+      roomId,
+      players: Object.keys(room.players || {}).length,
+      maxPlayers: room.maxPlayers,
+      host: Object.entries(room.players || {})[0]?.[1] || "Host",
+    }));
 
 const broadcastRoomList = () => io.emit("rooms-updated", roomList());
 
-const emitRoomState = (roomId: string) => {
+const emitRoomState = (roomId) => {
   const room = rooms[roomId];
   if (!room) return;
   io.to(roomId).emit("room-state", {
     roomId,
     maxPlayers: room.maxPlayers,
-    players: Object.entries(room.players).map(([socketId, name]) => ({ socketId, name })),
+    players: Object.entries(room.players || {}).map(([socketId, name]) => ({ socketId, name })),
   });
 };
 
-const removePlayerFromRooms = (socketId: string) => {
-  for (const [roomId, room] of Object.entries(rooms)) {
+const removePlayerFromRooms = (socketId) => {
+  for (const roomId of Object.keys(rooms)) {
+    const room = rooms[roomId];
     if (!(socketId in room.players)) continue;
     delete room.players[socketId];
     if (Object.keys(room.players).length === 0) {
@@ -81,7 +69,7 @@ const removePlayerFromRooms = (socketId: string) => {
 
 // --- Google OAuth ---
 const googleClient = new OAuth2Client();
-async function verifyGoogleIdToken(idToken: string) {
+async function verifyGoogleIdToken(idToken) {
   const ticket = await googleClient.verifyIdToken({
     idToken,
     audience: process.env.GOOGLE_CLIENT_ID,
@@ -100,7 +88,6 @@ async function verifyGoogleIdToken(idToken: string) {
 
 // --- REST ---
 app.get("/healthz", (_req, res) => res.json({ ok: true, timestamp: Date.now() }));
-
 app.get("/debug/rooms", (_req, res) => res.json({ rooms: roomList() }));
 
 app.post("/api/auth/google", async (req, res) => {
@@ -108,9 +95,8 @@ app.post("/api/auth/google", async (req, res) => {
     const { idToken } = req.body ?? {};
     if (!idToken) return res.status(400).json({ error: "idToken required" });
     const user = await verifyGoogleIdToken(idToken);
-    // TODO: upsert into Postgres users table + issue a session JWT
     res.json({ ok: true, user });
-  } catch (err: unknown) {
+  } catch (err) {
     const message = err instanceof Error ? err.message : "unknown error";
     console.error("Google auth error:", message);
     res.status(401).json({ error: "Invalid Google token", detail: message });
@@ -122,21 +108,20 @@ io.on("connection", (socket) => {
   console.log("Signal server: Client connected:", socket.id);
   socket.emit("rooms-updated", roomList());
 
-  socket.on("list-rooms", (ack?: (list: unknown) => void) => {
+  socket.on("list-rooms", (ack) => {
     if (typeof ack === "function") ack(roomList());
     else socket.emit("rooms-updated", roomList());
   });
 
-  socket.on("join-room", (roomId: string, playerName: string, maxPlayers?: number) => {
+  socket.on("join-room", (roomId, playerName, maxPlayers) => {
     if (!roomId || typeof roomId !== "string") return;
-    const name = (typeof playerName === "string" && playerName.trim()) || "Player";
+    const name = typeof playerName === "string" && playerName.trim() ? playerName : "Player";
 
     if (!rooms[roomId]) {
       const capacity = Number(maxPlayers);
       rooms[roomId] = {
         players: {},
         maxPlayers: Number.isFinite(capacity) ? Math.min(6, Math.max(2, capacity)) : 2,
-        createdAt: Date.now(),
       };
     }
 
@@ -153,11 +138,11 @@ io.on("connection", (socket) => {
     broadcastRoomList();
   });
 
-  socket.on("signal", (toSocketId: string, signalData: unknown) => {
+  socket.on("signal", (toSocketId, signalData) => {
     io.to(toSocketId).emit("signal", socket.id, signalData);
   });
 
-  socket.on("leave-room", (roomId: string) => {
+  socket.on("leave-room", (roomId) => {
     socket.leave(roomId);
     removePlayerFromRooms(socket.id);
   });
@@ -171,9 +156,9 @@ io.on("connection", (socket) => {
 // --- Start ---
 const PORT = Number(process.env.PORT) || 3000;
 httpServer.listen(PORT, () => {
-  console.log(`🃏 Card Platform Server running on port ${PORT}`);
-  console.log(`📡 Signaling via Socket.IO (CORS: ${corsOrigins.join(", ")})`);
-  console.log(`🔐 Google OAuth verified at /api/auth/google`);
+  console.log(`Card Platform Server running on port ${PORT}`);
+  console.log(`Signaling via Socket.IO (CORS: ${corsOrigins.join(", ")})`);
+  console.log(`Google OAuth at /api/auth/google`);
 });
 
 export default app;
