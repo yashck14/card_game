@@ -1,0 +1,40 @@
+{
+  "productName": "Indian Rummy",
+  "version": "0.1.0",
+  "identifier": "com.indianrummy.desktop",
+  "copyright": "Copyright © 2026 Indian Rummy",
+  "window": {
+    "title": "Indian Rummy - Card Game",
+    "width": 1024,
+    "height": 768,
+    "minWidth": 800,
+    "minHeight": 600,
+    "resizable": true,
+    "always-on-top": false,
+    "transparent": false,
+    "frame": true,
+    "focus": true
+  },
+  "frontend": {
+    "outputDir": "../web/dist",
+    "license": "MIT"
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "assets/icons/icon@16.png",
+      "assets/icons/icon@32.png",
+      "assets/icons/icon@128.png"
+    ],
+    "mac": {
+      "minimumSystemVersion": "10.15",
+      "category": "public.app.games"
+    }
+  },
+  "plugins": {
+    "shell": {
+      "newInstance": "always"
+    }
+  }
+}

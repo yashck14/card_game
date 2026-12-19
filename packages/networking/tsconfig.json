@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+
+    /* Path aliases - use absolute paths from the package root */
+    "paths": {
+      "@card-platform/*": ["./../../../packages/*/src"]
+    }
+  },
+  "include": ["src"]
+}

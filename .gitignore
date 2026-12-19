@@ -1,0 +1,35 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Environment / secrets
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+
+# Local scratch files
+temp.txt
+*.log
+
+# Test / coverage
+coverage/
+
+# Android / Capacitor build artifacts
+apps/mobile/android/.gradle/
+apps/mobile/android/**/build/
+apps/mobile/android/local.properties
+apps/mobile/android/app/src/main/assets/public/
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

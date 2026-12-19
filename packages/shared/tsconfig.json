@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "@card-platform/game-rummy": ["../game-rummy/src"],
+      "@card-platform/game-rummy/*": ["../game-rummy/src/*"],
+      "@card-platform/game-core": ["../game-core/src"],
+      "@card-platform/game-core/*": ["../game-core/src/*"]
+    }
+  },
+  "include": ["types.ts", "index.ts"]
+}
