@@ -15,7 +15,7 @@ const app = express();
 const httpServer = createHttpServer(app);
 
 // CORS_ORIGIN is a comma-separated list in .env
-const corsOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
+const corsOrigins = (process.env.CORS_ORIGIN || "http://0.0.0.0:5173")
   .split(",")
   .map((s) => s.trim())
   .filter(Boolean);

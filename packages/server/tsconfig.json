@@ -2,9 +2,8 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "rootDir": ".",
-    "baseUrl": ".",
     "paths": {
-      "@card-platform/*": ["../../..//*"]
+      "@card-platform/*": ["*"]
     }
   },
   "include": ["src/**/*"],
