@@ -126,7 +126,9 @@ function useRoomNetwork({
   useEffect(() => {
     if (!active || !roomId || !io) return;
 
-    const socket = io(process.env.VITE_SIGNALING_URL || "https://games.tortospi.com/signal", { transports: ["websocket"] });
+    const socket = io(import.meta.env.VITE_SIGNALING_URL || window.location.origin, {
+      transports: ["websocket"],
+    });
     const peers = peersRef.current;
     const channels = channelsRef.current;
 
@@ -500,7 +502,9 @@ function OpenRooms({ onJoin }: { onJoin: (roomId: string) => void }) {
 
   useEffect(() => {
     if (!io) return;
-    const socket = io(process.env.VITE_SIGNALING_URL || "https://games.tortospi.com/signal", { transports: ["websocket"] });
+    const socket = io(import.meta.env.VITE_SIGNALING_URL || window.location.origin, {
+      transports: ["websocket"],
+    });
 
     socket.on("connect", () => {
       setServerOnline(true);
