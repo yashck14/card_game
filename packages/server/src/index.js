@@ -154,7 +154,7 @@ io.on("connection", (socket) => {
 });
 
 // --- Start ---
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 3001;
 httpServer.listen(PORT, () => {
   console.log(`Card Platform Server running on port ${PORT}`);
   console.log(`Signaling via Socket.IO (CORS: ${corsOrigins.join(", ")})`);
